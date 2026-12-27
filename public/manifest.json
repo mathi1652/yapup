@@ -1,0 +1,1 @@
+{"background_color": "#fff8ef", "description": "Speak a 30 second Tanglish idea, get ready social media drafts.", "display": "standalone", "icons": [{"purpose": "any", "sizes": "any", "src": "/icon.svg", "type": "image/svg+xml"}], "name": "YapUp", "short_name": "YapUp", "start_url": "/", "theme_color": "#e85d1f"}
