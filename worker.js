@@ -23,7 +23,7 @@ async function sarvam(env, path, init) {
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     console.log("sarvam error", res.status, detail.slice(0, 300));
-    const err = new Error(res.status === 429 ? "Too many requests right now. Wait a few seconds and try again." : "Sarvam request failed (" + res.status + "). Try a shorter clip, under 25 seconds.");
+    const err = new Error(res.status === 429 ? "Too many requests right now. Wait a few seconds and try again." : "Sarvam request failed (" + res.status + "): " + detail.slice(0, 160));
     err.status = res.status;
     throw err;
   }
