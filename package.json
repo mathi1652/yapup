@@ -1,0 +1,24 @@
+{
+  "name": "yapup",
+  "version": "1.0.0",
+  "description": "Speak a 30 second Tanglish idea, get ready X, LinkedIn and Instagram drafts. Built with Sarvam AI.",
+  "main": "index.js",
+  "directories": {
+    "lib": "lib",
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "sarvamai": "^1.1.25"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
