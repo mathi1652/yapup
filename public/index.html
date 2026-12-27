@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>YapUp. Yap up. Show up online.</title>
-<meta name="description" content="Speak a 30 second idea in Tamil or Tanglish. Get ready X, LinkedIn and Instagram drafts, and hear them read back. Built with Sarvam AI.">
+<meta name="description" content="Speak a 30 second idea in any Indian language. Get ready X, LinkedIn and Instagram drafts, and hear them read back. Built with Sarvam AI.">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#e85d1f">
@@ -88,7 +88,7 @@
 <main>
   <header>
     <h1>Yap<span>Up</span></h1>
-    <p class="tagline">Speak a 30 second idea in Tamil or Tanglish.<br>Get ready X, LinkedIn and Instagram drafts.</p>
+    <p class="tagline">Speak a 30 second idea in any Indian language.<br>Get ready X, LinkedIn and Instagram drafts.</p>
     <p class="badge" id="demoBadge">Demo mode, sample data. Add a Sarvam API key for live results.</p>
   </header>
 
@@ -111,8 +111,18 @@
     <p class="step">Step 2</p>
     <h2>Check the transcript</h2>
     <textarea id="transcript" placeholder="Your spoken idea will appear here. You can also type it directly."></textarea>
+    <label style="display:block;margin:14px 0 6px;font-size:14px;opacity:.8">I will speak in
+      <select id="spokenLanguage" style="width:100%;padding:12px;border-radius:12px;font-size:16px;margin-top:6px">
+        <option value="unknown">Auto detect my language</option>
+        <option value="ta-IN">Tamil</option><option value="hi-IN">Hindi</option>
+        <option value="te-IN">Telugu</option><option value="kn-IN">Kannada</option>
+        <option value="ml-IN">Malayalam</option><option value="bn-IN">Bengali</option>
+        <option value="mr-IN">Marathi</option><option value="gu-IN">Gujarati</option>
+        <option value="pa-IN">Punjabi</option><option value="od-IN">Odia</option>
+        <option value="en-IN">English</option>
+      </select></label>
     <div class="toggle" role="group" aria-label="Draft language">
-      <button id="langTanglish" class="active" type="button">Tanglish</button>
+      <button id="langTanglish" class="active" type="button">My language</button>
       <button id="langEnglish" type="button">English</button>
     </div>
     <button id="generateBtn" type="button">Make my drafts</button>
@@ -156,7 +166,8 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const status = $("status");
-let outputLanguage = "tanglish";
+let outputLanguage = "mine";
+let spokenLanguage = "unknown";
 
 function setStatus(message, isError = false) {
   status.textContent = message;
@@ -171,12 +182,13 @@ async function transcribe(blob, filename) {
   setStatus("Listening to your voice note...");
   const res = await fetch("/api/transcribe", {
     method: "POST",
-    headers: { "content-type": blob.type || "audio/webm", "x-filename": filename },
+    headers: { "content-type": blob.type || "audio/webm", "x-filename": filename, "x-language": $("spokenLanguage").value },
     body: blob,
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Transcription failed.");
   $("transcript").value = data.transcript;
+  if (data.language_code) spokenLanguage = data.language_code;
   setStatus(data.demo ? "Sample transcript loaded. Edit it, then make drafts." : "Transcript ready. Check it, then make drafts.");
   $("transcript").scrollIntoView({ behavior: "smooth", block: "center" });
 }
@@ -225,10 +237,10 @@ $("sampleBtn").addEventListener("click", async () => {
   catch (e) { setStatus(e.message, true); }
 });
 
-for (const [id, lang] of [["langTanglish", "tanglish"], ["langEnglish", "english"]]) {
+for (const [id, lang] of [["langTanglish", "mine"], ["langEnglish", "english"]]) {
   $(id).addEventListener("click", () => {
     outputLanguage = lang;
-    $("langTanglish").classList.toggle("active", lang === "tanglish");
+    $("langTanglish").classList.toggle("active", lang === "mine");
     $("langEnglish").classList.toggle("active", lang === "english");
   });
 }
@@ -279,7 +291,7 @@ document.querySelectorAll("[data-listen]").forEach(btn => {
       const res = await fetch("/api/tts", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text, languageCode: btn.dataset.lang || "ta-IN" }),
+        body: JSON.stringify({ text, languageCode: btn.dataset.lang === "en-IN" ? "en-IN" : (spokenLanguage !== "unknown" ? spokenLanguage : "ta-IN") }),
       });
       if (res.ok) {
         const url = URL.createObjectURL(await res.blob());

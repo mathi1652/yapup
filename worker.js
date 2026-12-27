@@ -28,7 +28,7 @@ async function transcribe(env, request) {
   form.append("file", new Blob([buffer], { type: request.headers.get("content-type") || "audio/webm" }), request.headers.get("x-filename") || "voice-note.webm");
   form.append("model", "saaras:v4");
   form.append("mode", "translit");
-  form.append("language_code", "ta-IN");
+  form.append("language_code", request.headers.get("x-language") || "unknown");
   const data = await (await sarvam(env, "/speech-to-text", { method: "POST", body: form })).json();
   if (!data.transcript?.trim()) return json({ error: "Could not hear anything clear in that clip. Try again a little louder." }, 400);
   return json({ transcript: data.transcript.trim(), language_code: data.language_code || "ta-IN" });
@@ -48,7 +48,7 @@ async function drafts(env, request) {
   if (!transcript?.trim()) return json({ error: "Transcript is empty. Speak or type your idea first." }, 400);
   if (transcript.length > 3000) return json({ error: "That transcript is too long for one post idea." }, 400);
   if (!env.SARVAM_API_KEY) return json({ ...SAMPLE_DRAFTS, demo: true });
-  const lang = outputLanguage === "english" ? "english" : "tanglish";
+  const lang = outputLanguage === "english" ? "english" : "mine";
   let result = await draftModel(env, buildDraftMessages(transcript.trim(), lang));
   if (result.x.length > 280) {
     const retry = await draftModel(env, [
@@ -64,15 +64,16 @@ async function tts(env, request) {
   const { text, languageCode } = await request.json();
   if (!text?.trim()) return json({ error: "Nothing to read out." }, 400);
   if (!env.SARVAM_API_KEY) return json({ error: "Demo mode, no Sarvam key set. Browser voice will read it instead.", demo: true }, 501);
-  const isTamil = languageCode === "ta-IN";
+  const lang = languageCode || "en-IN";
+  const speakers = { "ta-IN": env.SARVAM_TTS_SPEAKER_TA || "gokul_ta_narration", "en-IN": env.SARVAM_TTS_SPEAKER_EN || "simran_en_customer", "hi-IN": "ishita_hi_devotional", "te-IN": "kavitha_te_conversation" };
   const data = await (await sarvam(env, "/text-to-speech", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       text: text.trim().slice(0, 2400),
-      target_language_code: isTamil ? "ta-IN" : "en-IN",
+      target_language_code: lang,
       model: env.SARVAM_TTS_MODEL || "bulbul:v4-flash",
-      speaker: isTamil ? (env.SARVAM_TTS_SPEAKER_TA || "gokul_ta_narration") : (env.SARVAM_TTS_SPEAKER_EN || "simran_en_customer"),
+      ...(speakers[lang] ? { speaker: speakers[lang] } : {}),
       output_audio_codec: "mp3",
       speech_sample_rate: 24000,
     }),

@@ -69,6 +69,7 @@ const server = createServer(async (req, res) => {
         buffer,
         req.headers["x-filename"] || "voice-note.webm",
         req.headers["content-type"] || "audio/webm",
+        req.headers["x-language"] || "unknown",
       );
       return sendJson(res, 200, result);
     }
@@ -77,7 +78,7 @@ const server = createServer(async (req, res) => {
       const { transcript, outputLanguage } = JSON.parse((await readBody(req, 64 * 1024)).toString("utf8"));
       if (!transcript?.trim()) return sendJson(res, 400, { error: "Transcript is empty. Speak or type your idea first." });
       if (transcript.length > 3000) return sendJson(res, 400, { error: "That transcript is too long for one post idea." });
-      const drafts = await generateDrafts(transcript.trim(), outputLanguage === "english" ? "english" : "tanglish");
+      const drafts = await generateDrafts(transcript.trim(), outputLanguage === "english" ? "english" : "mine");
       return sendJson(res, 200, drafts);
     }
 
