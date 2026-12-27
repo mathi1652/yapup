@@ -36,7 +36,7 @@ async function transcribe(env, request) {
   if (!buffer.byteLength) return json({ error: "No audio received. Record or upload a clip first." }, 400);
   if (buffer.byteLength > 8 * 1024 * 1024) return json({ error: "That file is too large. Keep the clip under 30 seconds." }, 400);
   const form = new FormData();
-  form.append("file", new Blob([buffer], { type: request.headers.get("content-type") || "audio/webm" }), request.headers.get("x-filename") || "voice-note.webm");
+  form.append("file", new Blob([buffer], { type: (request.headers.get("content-type") || "audio/webm").split(";")[0] }), request.headers.get("x-filename") || "voice-note.webm");
   form.append("model", "saaras:v4");
   form.append("mode", "translit");
   form.append("language_code", request.headers.get("x-language") || "unknown");
