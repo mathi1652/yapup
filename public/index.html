@@ -207,7 +207,7 @@ $("recordBtn").addEventListener("click", async () => {
       $("recordBtn").textContent = "Record";
       $("recordBtn").classList.remove("recording");
       const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-      try { await transcribe(blob, "voice-note.webm"); }
+      try { await transcribe(blob, "voice-note." + ((blob.type.includes("mp4") || blob.type.includes("aac")) ? "m4a" : "webm")); }
       catch (e) { setStatus(e.message, true); }
     };
     recorder.start();
