@@ -1,6 +1,15 @@
 import { buildDraftMessages, parseDrafts, SAMPLE_DRAFTS, SAMPLE_TRANSCRIPT } from "./lib/prompts.js";
 
 const API = "https://api.sarvam.ai";
+const hits = new Map();
+function rateLimited(request) {
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const now = Date.now();
+  const recent = (hits.get(ip) || []).filter((t) => now - t < 60000);
+  recent.push(now);
+  hits.set(ip, recent);
+  return recent.length > 15;
+}
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8" } });
@@ -88,6 +97,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
+      if (url.pathname.startsWith("/api/") && url.pathname !== "/api/health" && rateLimited(request)) return json({ error: "Too many requests. Wait a minute and try again." }, 429);
       if (url.pathname === "/api/health") return json({ ok: true, demoMode: !env.SARVAM_API_KEY });
       if (url.pathname === "/api/transcribe" && request.method === "POST") return await transcribe(env, request);
       if (url.pathname === "/api/drafts" && request.method === "POST") return await drafts(env, request);
