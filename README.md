@@ -4,14 +4,16 @@ Speak a 30 second idea in Tamil or Tanglish. Get ready X, LinkedIn and Instagram
 
 Built for the Sarvam Year-End Hackathon, Post More Online track.
 
+Live demo: https://yapup.thangavel1652.workers.dev
+
 ## Why
 
-Creators get ideas on bike rides and between gym sets, not at a desk. By the time they sit down to type, the energy is gone. YapUp captures the idea as a voice note and turns it into platform-ready drafts in one flow, so posting more online stops depending on sitting down to write.
+People get ideas on bike rides and between gym sets, not at a desk. By the time they sit down to type, the energy is gone. YapUp captures the idea as a voice note and turns it into platform-ready drafts in one flow, so posting more online stops depending on sitting down to write.
 
 ## How it works
 
 1. Record up to 30 seconds in the browser, or upload an audio clip.
-2. Saaras v4 transcribes in codemix mode, so Tanglish stays Tanglish.
+2. Saaras v4 transcribes in translit mode, so Tanglish stays Tanglish.
 3. The transcript is editable, so a wrong word can be fixed before generating.
 4. Sarvam 105B writes three drafts in one structured call. X stays within 280 characters, LinkedIn is short professional English, Instagram gets a caption plus a 20 second reel script. Tanglish or English output.
 5. Bulbul reads any draft back as a voice preview.
