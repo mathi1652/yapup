@@ -1,1 +1,274 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How YapUp works</title><link rel="stylesheet" href="/style.css"></head><body><nav><a href="/">YapUp</a><a href="/how.html">How it works</a><a href="/about.html">About</a><button id="themeBtn" onclick="document.body.classList.toggle('dark')">Theme</button></nav><div class="wrap"><h1>How it works</h1><div class="card"><h2>1. Yap</h2><p>Record 30 seconds in Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia or English, mixed the way you speak.</p></div><div class="card"><h2>2. Check</h2><p>Edit the transcript. Add links, facts or a format to include.</p></div><div class="card"><h2>3. Drafts</h2><p>X within 280 characters. LinkedIn short professional English. Instagram caption plus reel script or carousel.</p></div><div class="card"><h2>4. Listen and post</h2><p>Hear the draft read back, copy it, post it. Yap up. Show up online.</p><a class="btn" href="/">Start yapping</a></div></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How YapUp works — From 30s voice note to 3 posts</title>
+  <meta name="description" content="See how YapUp turns a 30-second Indian language voice note into ready X, LinkedIn, and Instagram drafts with voice preview.">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#e85d1f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Noto+Sans+Tamil:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body class="dot-bg">
+  <!-- Sticky Glass Navbar -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <rect x="9" y="3" width="6" height="10" rx="3"/>
+            <path d="M5 10a7 7 0 0 0 14 0"/>
+            <line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+        </span>
+        Yap<span>Up</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/#studio">Studio</a>
+        <a href="/how.html" class="active">How it works</a>
+        <a href="/about.html">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="streak-chip" id="streakChip"><span>🔥</span><span data-streak-num>1d streak</span></span>
+        <button class="icon-btn" type="button" data-open-history aria-label="Saved drafts history">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>
+          </svg>
+          <span class="count-dot" id="historyCount">0</span>
+        </button>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme">
+          <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm nav-cta" href="/#studio">Start Yapping</a>
+        <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <a href="/">Home</a>
+    <a href="/#studio">Live Studio</a>
+    <a href="/how.html" class="active">How it works</a>
+    <a href="/about.html">About</a>
+    <a class="btn btn-primary" href="/#studio">Start Yapping</a>
+  </nav>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow eyebrow-warm">Simple 4-step flow</span>
+        <h1>From raw thought to <span class="accent-text">ready-to-post</span> in seconds.</h1>
+        <p>No blank page anxiety, no rewriting the same idea three times. Speak once, tweak quickly, listen back, and show up online.</p>
+      </div>
+    </section>
+
+    <!-- 4-Step Timeline -->
+    <section class="section-block">
+      <div class="container">
+        <div class="timeline">
+          <div class="timeline-step reveal">
+            <div class="timeline-num">1</div>
+            <h3>Yap for 30s</h3>
+            <p>Speak naturally in Tamil, Hindi, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, Odia, or English, or upload an existing audio clip.</p>
+          </div>
+          <div class="timeline-step reveal">
+            <div class="timeline-num">2</div>
+            <h3>Check transcript</h3>
+            <p>Saaras v4 transcribes in transliteration mode so Tanglish stays Tanglish. Fix a word, pick your tone chip, or dictate links to include.</p>
+          </div>
+          <div class="timeline-step reveal">
+            <div class="timeline-num">3</div>
+            <h3>Get 3 native drafts</h3>
+            <p>Sarvam 105B creates an X post (&le;280 chars with a reply question), a clean English LinkedIn post, and an Instagram caption + reel script or carousel.</p>
+          </div>
+          <div class="timeline-step reveal">
+            <div class="timeline-num">4</div>
+            <h3>Listen &amp; post</h3>
+            <p>Preview any draft read back by Bulbul at 1x, 1.5x, or 2x speed. Edit inline, copy in one tap, or jump straight into X, LinkedIn, or Instagram.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Before -> After Demo -->
+    <section class="section-block" style="padding-top:12px">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Before → After</span>
+          <h2>See how one voice note transforms.</h2>
+          <p>Switch between language mixes to preview how YapUp preserves your voice while adapting to each platform.</p>
+        </div>
+
+        <div class="showcase-shell reveal">
+          <div class="showcase-tabs" role="tablist" aria-label="Sample language examples">
+            <button class="showcase-tab active" type="button" data-sample="tanglish" role="tab" aria-selected="true">Tanglish (Tamil + EN)</button>
+            <button class="showcase-tab" type="button" data-sample="hinglish" role="tab" aria-selected="false">Hinglish (Hindi + EN)</button>
+            <button class="showcase-tab" type="button" data-sample="english" role="tab" aria-selected="false">Simple English</button>
+          </div>
+
+          <div class="showcase-grid">
+            <div class="raw-note">
+              <div class="panel-kicker">🎙️ Raw 30s voice note</div>
+              <blockquote id="sampleRaw"></blockquote>
+            </div>
+            <div class="showcase-outputs">
+              <div class="output-mini">
+                <div class="panel-kicker" style="color:var(--ink)">𝕏 X Post</div>
+                <p id="sampleX"></p>
+              </div>
+              <div class="output-mini">
+                <div class="panel-kicker" style="color:#0a66c2">in LinkedIn Post</div>
+                <p id="sampleLi"></p>
+              </div>
+              <div class="output-mini">
+                <div class="panel-kicker" style="color:#dd2a7b">IG Instagram Caption</div>
+                <p id="sampleIg"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo Video Slot (Ready for Gemini video drop-in) -->
+    <section class="section-block" style="padding-top:12px">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow eyebrow-warm">Demo Walkthrough</span>
+          <h2>Watch YapUp in action.</h2>
+          <p>Your Gemini demo video &amp; mascot showcase fits right here in one drop-in clip.</p>
+        </div>
+        <div class="video-slot reveal">
+          <div>
+            <div class="video-play-circle" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </div>
+            <h3 class="display-font" style="font-size:1.3rem">Demo video slot ready</h3>
+            <p style="color:var(--muted);max-width:400px;margin:8px auto 16px;font-size:0.92rem">Share your Gemini video anytime and we will embed it right here with crisp controls.</p>
+            <a class="btn btn-primary btn-sm" href="/#studio">Try the live Studio instead</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section class="section-block" style="padding-top:12px">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Quick answers</span>
+          <h2>Frequently asked questions.</h2>
+        </div>
+
+        <div class="faq-list reveal">
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              Do I need to speak pure Tamil or Hindi?
+              <span class="faq-plus">+</span>
+            </button>
+            <div class="faq-a"><div>No! Speak the exact way you talk with friends, Tanglish, Hinglish, or any Indian language mixed with English. Saaras v4 keeps the Roman-script mix natural and readable.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              Where are my drafts saved?
+              <span class="faq-plus">+</span>
+            </button>
+            <div class="faq-a"><div>Your last 25 drafts are saved locally in your own browser storage (no account needed). Open the clock icon in the top bar anytime to copy, reload, or delete them.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              Can I tweak the generated text before posting?
+              <span class="faq-plus">+</span>
+            </button>
+            <div class="faq-a"><div>Yes. Every draft card is directly editable inline. On the X card, the 280-character ring updates live as you type so you never go over the limit.</div></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">
+              What is Demo mode?
+              <span class="faq-plus">+</span>
+            </button>
+            <div class="faq-a"><div>If no Sarvam API key is configured on the server, YapUp runs with clearly labelled sample data and browser voice playback so you can explore the full flow smoothly.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- History Drawer -->
+  <div class="drawer-backdrop" id="historyBackdrop"></div>
+  <aside class="drawer" id="historyDrawer" aria-label="Saved drafts history">
+    <div class="drawer-head">
+      <h2>Saved Drafts</h2>
+      <button class="icon-btn" id="historyClose" type="button" aria-label="Close history">✕</button>
+    </div>
+    <div class="drawer-body" id="historyBody"></div>
+    <div class="drawer-foot">
+      <span id="historyTotal" style="font-size:0.82rem;font-weight:700;color:var(--muted)">0 saved</span>
+      <button class="btn btn-ghost btn-sm" id="historyClear" type="button">Clear all</button>
+    </div>
+  </aside>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/></svg></span>Yap<span>Up</span></a>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/#studio">Studio</a>
+        <a href="/how.html">How it works</a>
+        <a href="/about.html">About</a>
+      </div>
+      <p class="footer-credit">Built for Sarvam Year-End Hackathon · Saaras v4 · Sarvam 105B · Bulbul</p>
+    </div>
+  </footer>
+
+  <script>
+    const SAMPLES = {
+      tanglish: {
+        raw: "Naan daily content post pannanumnu ninaikkiren, aana idea varra nerathula naan bike ottitu iruppen illa gym la iruppen. Veetukku vandhu ukkandhu type pannum podhu andha idea voda energyye poyidum. Adhaan voice note la pesitta, adhuve post aayidanum.",
+        x: "Idea varra nerathula naan bike ottitu iruppen. Veetukku vandhu type pannum podhu andha energyye poyidum. Voice note pesina, adhuve post aaganum. Ungalukkum ippadi dhaana?",
+        li: "My best content ideas never arrive at my desk. They arrive on a bike ride or between gym sets, and by the time I sit down to type, the energy is gone. The bottleneck was never ideas. It was capturing them.",
+        ig: "Idea varum, aana type panna time varum podhu idea poyidum. Adhaan ippo pesiye post pandren. Neenga idea eppadi capture pandringa?",
+      },
+      hinglish: {
+        raw: "Mujhe daily post karna hai par sabse achhe ideas hamesha walk karte waqt ya chai break mein aate hain. Jab laptop khol ke likhne baithta hoon toh woh flow chala jaata hai. Agar bas 30 second bol ke draft ban jaaye toh kitna easy ho.",
+        x: "Best ideas desk pe nahi, walk aur chai break mein aate hain. Laptop kholte hi flow khatam. Isliye 30 sec bolke seedha draft ready karna hai. Aapke ideas kab aate hain?",
+        li: "My sharpest ideas show up on evening walks, never in front of a blank document. Speaking a 30-second note keeps the original energy intact and turns consistency into a habit instead of a chore.",
+        ig: "Chai break mein idea aata hai, laptop kholte hi gayab ho jaata hai. Ab seedha voice note se post draft ready. Aap kaise save karte ho ideas?",
+      },
+      english: {
+        raw: "Most people do not have an idea problem, they have a friction problem. If you capture one honest thought in 30 seconds and format it for each platform right away, posting daily becomes effortless.",
+        x: "Most people do not have an idea problem. They have a friction problem. Capture one honest thought in 30 seconds and turn it into drafts right away. What slows down your posting most?",
+        li: "Most creators do not struggle with having ideas. They struggle with the gap between thinking of a point and sitting down to format it. Lowering that friction makes showing up consistently far easier.",
+        ig: "You do not need more hours to post consistently. You just need less friction between the idea and the draft. Try speaking your next post first.",
+      },
+    };
+
+    function showSample(key) {
+      const s = SAMPLES[key] || SAMPLES.tanglish;
+      document.getElementById("sampleRaw").textContent = `“${s.raw}”`;
+      document.getElementById("sampleX").textContent = s.x;
+      document.getElementById("sampleLi").textContent = s.li;
+      document.getElementById("sampleIg").textContent = s.ig;
+      document.querySelectorAll(".showcase-tab").forEach((t) => {
+        const active = t.dataset.sample === key;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    document.querySelectorAll(".showcase-tab").forEach((btn) => {
+      btn.addEventListener("click", () => showSample(btn.dataset.sample));
+    });
+    showSample("tanglish");
+  </script>
+</body>
+</html>
