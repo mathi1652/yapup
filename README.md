@@ -20,9 +20,9 @@ People get ideas on bike rides and between gym sets, not at a desk. By the time 
 
 ## Sarvam products used
 
-- Saaras v4, speech to text, codemix mode, Tamil
+- Saaras v4, speech to text, translit mode, any Indian language
 - Sarvam 105B, draft generation with structured JSON output
-- Bulbul, text to speech voice preview, Tamil and English voices
+- Bulbul, text to speech voice preview
 
 All calls run on the server. The API key never reaches the browser.
 
@@ -61,3 +61,7 @@ npm test
 - Direct share buttons for X, LinkedIn and Instagram
 - More Indian languages beyond Tamil
 - Saved drafts and a daily posting streak
+
+## Stranger test
+
+A first-time user tried YapUp with no instructions, recorded an idea, got all three drafts and listened back. The fix from that test: drafts now scroll into view after generation.
