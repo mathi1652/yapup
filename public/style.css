@@ -1,1 +1,6 @@
 body{font-family:system-ui;margin:0;background:#faf3e3;color:#222}nav{display:flex;gap:16px;padding:16px 24px;background:#14532d}nav a{color:#fff;font-weight:700;text-decoration:none}.wrap{max-width:760px;margin:auto;padding:24px}.card{background:#fff;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 2px 12px #0001}h1{color:#14532d}.btn{display:inline-block;background:#14532d;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700}
+:root{--bg:#faf3e3;--card:#fff;--text:#222;--green:#14532d}
+body.dark{--bg:#0a1410;--card:#14261c;--text:#f5f0e1}
+body{background:var(--bg);color:var(--text);transition:.3s}.card{background:var(--card);animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+button{cursor:pointer}
