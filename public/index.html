@@ -126,7 +126,7 @@
       <button id="langTanglish" class="active" type="button">My language</button>
       <button id="langEnglish" type="button">English</button>
     </div>
-    <div style="position:relative"><textarea id="include" placeholder="Things to include, optional: a link, a fact, a rule like keep it funny, or a format like numbered list." style="min-height:64px;padding-right:52px"></textarea><button id="includeMic" type="button" aria-label="Speak things to include" style="position:absolute;right:8px;bottom:12px;width:40px;height:40px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:1.1rem;cursor:pointer">🎙️</button></div>
+    <label>Instagram format <select id="igFormat"><option value="reel">Reel script</option><option value="carousel">Carousel slides</option></select></label><div style="position:relative"><textarea id="include" placeholder="Things to include, optional: a link, a fact, a rule like keep it funny, or a format like numbered list." style="min-height:64px;padding-right:52px"></textarea><button id="includeMic" type="button" aria-label="Speak things to include" style="position:absolute;right:8px;bottom:12px;width:40px;height:40px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:1.1rem;cursor:pointer">🎙️</button></div>
     <button id="generateBtn" type="button">Make my drafts</button>
   </section>
 
@@ -261,7 +261,7 @@ $("generateBtn").addEventListener("click", async () => {
     const res = await fetch("/api/drafts", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ transcript, outputLanguage, include: $("include").value.trim() }),
+      body: JSON.stringify({ transcript, outputLanguage, include: ($("include").value.trim() + " Instagram format: " + $("igFormat").value).trim() }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Draft generation failed.");
