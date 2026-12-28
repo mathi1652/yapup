@@ -42,10 +42,11 @@
   #recordBtn {
     width: 96px; height: 96px; border-radius: 50%; border: none; cursor: pointer;
     background: var(--accent); color: var(--accent-ink); font-size: 1rem; font-weight: 700;
-    box-shadow: 0 8px 24px rgba(232, 93, 31, 0.35); transition: transform 0.15s;
+    box-shadow: 0 0 0 0 rgba(232,93,31,.45), 0 8px 24px rgba(232,93,31,.35); animation: glow 2s infinite; font-size:2.2rem; transition: transform 0.15s;
   }
   #recordBtn:active { transform: scale(0.96); }
   #recordBtn.recording { background: #c62828; animation: pulse 1.2s infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 16px rgba(232,93,31,.12), 0 8px 28px rgba(232,93,31,.5);} }
   @keyframes pulse { 50% { box-shadow: 0 0 0 14px rgba(198, 40, 40, 0.15); } }
   #timer { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
@@ -98,7 +99,7 @@
     <p class="step">Step 1</p>
     <h2>Yap up. Show up online.</h2>
     <div class="record-wrap">
-      <button id="recordBtn" type="button">Record</button>
+      <button id="recordBtn" type="button" aria-label="Record">🎙️</button><p style="color:var(--muted);font-size:.9rem">Tap and yap for 30 seconds</p>
       <p id="timer">0:00 / 0:30</p>
     </div>
     <div class="row">
@@ -125,7 +126,7 @@
       <button id="langTanglish" class="active" type="button">My language</button>
       <button id="langEnglish" type="button">English</button>
     </div>
-    <textarea id="include" placeholder="Things to include, optional. A link, a fact, a report line." style="min-height:64px"></textarea>
+    <div style="position:relative"><textarea id="include" placeholder="Things to include, optional: a link, a fact, a rule like keep it funny, or a format like numbered list." style="min-height:64px;padding-right:52px"></textarea><button id="includeMic" type="button" aria-label="Speak things to include" style="position:absolute;right:8px;bottom:12px;width:40px;height:40px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:1.1rem;cursor:pointer">🎙️</button></div>
     <button id="generateBtn" type="button">Make my drafts</button>
   </section>
 
@@ -134,16 +135,16 @@
       <h3>X post <span class="count" id="countX"></span></h3>
       <p id="textX"></p>
       <div class="actions">
-        <button data-copy="textX" type="button">Copy</button>
-        <button data-listen="textX" type="button">Listen</button>
+        <button data-copy="textX" type="button" aria-label="Copy">⧉</button>
+        <button data-listen="textX" type="button" aria-label="Listen">▶</button>
       </div>
     </article>
     <article class="card" id="cardLinkedin">
       <h3>LinkedIn post</h3>
       <p id="textLinkedin"></p>
       <div class="actions">
-        <button data-copy="textLinkedin" type="button">Copy</button>
-        <button data-listen="textLinkedin" data-lang="en-IN" type="button">Listen</button>
+        <button data-copy="textLinkedin" type="button" aria-label="Copy">⧉</button>
+        <button data-listen="textLinkedin" data-lang="en-IN" type="button" aria-label="Listen">▶</button>
       </div>
     </article>
     <article class="card" id="cardInstagram">
@@ -154,13 +155,14 @@
         <p id="textInstagramReel"></p>
       </div>
       <div class="actions">
-        <button data-copy="textInstagramCaption" type="button">Copy caption</button>
-        <button data-copy="textInstagramReel" type="button">Copy script</button>
-        <button data-listen="textInstagramReel" type="button">Listen</button>
+        <button data-copy="textInstagramCaption" type="button" aria-label="Copy caption">⧉ Caption</button>
+        <button data-copy="textInstagramReel" type="button" aria-label="Copy script">⧉ Script</button>
+        <button data-listen="textInstagramReel" type="button" aria-label="Listen">▶</button>
       </div>
     </article>
   </div>
 
+  <div id="playerBar" style="display:none;position:sticky;bottom:12px;background:#1d1a16;color:#fff;border-radius:999px;padding:10px 16px;align-items:center;gap:12px;justify-content:center;margin-top:16px"><button id="pauseBtn" type="button" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer">⏸</button><button id="stopBtn" type="button" style="background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer">⏹</button><button class="speedBtn" data-speed="1" type="button" style="background:none;border:none;color:#fff;cursor:pointer;font-weight:700">1x</button><button class="speedBtn" data-speed="1.5" type="button" style="background:none;border:none;color:#fff;cursor:pointer">1.5x</button><button class="speedBtn" data-speed="2" type="button" style="background:none;border:none;color:#fff;cursor:pointer">2x</button></div>
   <footer>Built for the Sarvam Year-End Hackathon, Post More Online track.<br>Saaras speech to text, Sarvam 105B drafts, Bulbul voice preview.</footer>
 </main>
 
@@ -209,7 +211,7 @@ $("recordBtn").addEventListener("click", async () => {
     recorder.onstop = async () => {
       clearInterval(timerId);
       stream.getTracks().forEach(t => t.stop());
-      $("recordBtn").textContent = "Record";
+      $("recordBtn").textContent = "🎙️";
       $("recordBtn").classList.remove("recording");
       const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
       try { await transcribe(blob, "voice-note." + ((blob.type.includes("mp4") || blob.type.includes("aac")) ? "m4a" : "webm")); }
@@ -217,7 +219,7 @@ $("recordBtn").addEventListener("click", async () => {
     };
     recorder.start();
     startedAt = Date.now();
-    $("recordBtn").textContent = "Stop";
+    $("recordBtn").textContent = "⏹️";
     $("recordBtn").classList.add("recording");
     setStatus("Recording. Speak your idea, one point is enough.");
     timerId = setInterval(() => {
@@ -289,7 +291,7 @@ document.querySelectorAll("[data-copy]").forEach(btn => {
 
 document.querySelectorAll("[data-listen]").forEach(btn => {
   btn.addEventListener("click", async () => {
-    const text = $(btn.dataset.listen).textContent;
+    const text = $(btn.dataset.listen).textContent.replace(/https?:\/\/\S+/g, "link attached");
     btn.disabled = true;
     setStatus("Preparing voice preview...");
     try {
@@ -303,6 +305,8 @@ document.querySelectorAll("[data-listen]").forEach(btn => {
         if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
         if ("speechSynthesis" in window) speechSynthesis.cancel();
         currentAudio = new Audio(url);
+        currentAudio.onended = () => { $("playerBar").style.display = "none"; };
+        $("playerBar").style.display = "flex";
         await currentAudio.play();
         setStatus("Playing voice preview.");
       } else {
@@ -324,6 +328,36 @@ document.querySelectorAll("[data-listen]").forEach(btn => {
       btn.disabled = false;
     }
   });
+});
+$("pauseBtn").addEventListener("click", () => { if (!currentAudio) return; if (currentAudio.paused) { currentAudio.play(); $("pauseBtn").textContent = "⏸"; } else { currentAudio.pause(); $("pauseBtn").textContent = "▶"; } });
+$("stopBtn").addEventListener("click", () => { if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; } if ("speechSynthesis" in window) speechSynthesis.cancel(); $("playerBar").style.display = "none"; });
+document.querySelectorAll(".speedBtn").forEach(b => b.addEventListener("click", () => { if (currentAudio) currentAudio.playbackRate = parseFloat(b.dataset.speed); }));
+let includeRecorder = null;
+$("includeMic").addEventListener("click", async () => {
+  if (includeRecorder && includeRecorder.state === "recording") { includeRecorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const parts = [];
+    includeRecorder = new MediaRecorder(stream);
+    includeRecorder.ondataavailable = e => parts.push(e.data);
+    includeRecorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      $("includeMic").textContent = "🎙️";
+      const blob = new Blob(parts, { type: includeRecorder.mimeType || "audio/webm" });
+      setStatus("Adding your spoken note...");
+      try {
+        const res = await fetch("/api/transcribe", { method: "POST", headers: { "content-type": blob.type, "x-filename": "note." + ((blob.type.includes("mp4")||blob.type.includes("aac")) ? "m4a" : "webm"), "x-language": $("spokenLanguage").value }, body: blob });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not add that note.");
+        $("include").value = ($("include").value.trim() + " " + data.transcript).trim();
+        setStatus("Added to things to include.");
+      } catch (e) { setStatus(e.message, true); }
+    };
+    includeRecorder.start();
+    $("includeMic").textContent = "⏹️";
+    setStatus("Recording your note. Tap again to stop.");
+    setTimeout(() => { if (includeRecorder.state === "recording") includeRecorder.stop(); }, 30000);
+  } catch { setStatus("Microphone permission was blocked.", true); }
 });
 </script>
 </body>
