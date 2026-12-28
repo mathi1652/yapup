@@ -84,9 +84,17 @@
   }
   footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 24px; }
 </style>
-</head>
+<style>
+body{background:linear-gradient(160deg,#0a2e1f,#14532d 45%,#faf3e3);min-height:100vh}
+body.light{background:linear-gradient(160deg,#faf3e3,#fff)}
+header{color:#fff}body.light header{color:#222}.tagline{color:#f5c542;font-size:1.1rem}
+section,.card{border:none;border-radius:24px;box-shadow:0 12px 40px #0003;animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+h1{font-size:3.2rem}h1 span{color:#f5c542}
+#themeToggle{position:fixed;top:16px;right:16px;z-index:9;border:none;border-radius:999px;padding:10px 16px;font-weight:700;background:#f5c542;cursor:pointer}
+</style></head>
 <body>
-<main>
+<button id="themeToggle" onclick="document.body.classList.toggle('light')">Theme</button><main>
   <header>
     <h1>Yap<span>Up</span></h1>
     <p class="tagline">Speak a 30 second idea in any Indian language.<br>Get ready X, LinkedIn and Instagram drafts.</p>
