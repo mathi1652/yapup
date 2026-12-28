@@ -272,6 +272,7 @@ $("generateBtn").addEventListener("click", async () => {
     $("textInstagramCaption").textContent = data.instagram_caption;
     $("textInstagramReel").textContent = data.instagram_reel_script;
     for (const id of ["cardX", "cardLinkedin", "cardInstagram"]) $(id).classList.add("show");
+    try{const h=JSON.parse(localStorage.getItem("yapupHistory")||"[]");h.unshift({at:new Date().toISOString(),transcript,x:data.x});localStorage.setItem("yapupHistory",JSON.stringify(h.slice(0,20)));}catch(e){}
     setStatus(data.demo ? "Sample drafts shown. Add a Sarvam key for live drafts." : "Drafts ready. Copy, or listen before you post.");
     $("cardX").scrollIntoView({ behavior: "smooth" });
   } catch (e) {
