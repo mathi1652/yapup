@@ -2522,3 +2522,203 @@ a {
   }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ==========================================================================
+   Dedicated Studio Page — Step-by-Step Wizard & Platform Checkboxes
+   ========================================================================== */
+.studio-page {
+  padding: 28px 0 64px;
+  min-height: calc(100vh - 180px);
+}
+
+.studio-container {
+  max-width: 820px;
+}
+
+.studio-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+button.step-pill {
+  font: inherit;
+  cursor: pointer;
+}
+
+button.step-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wizard-step {
+  display: none;
+  animation: wizardIn 0.36s var(--ease-spring) both;
+}
+
+.wizard-step.active {
+  display: block;
+}
+
+@keyframes wizardIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.wizard-card {
+  padding: 28px 24px;
+}
+
+@media (min-width: 720px) {
+  .wizard-card { padding: 34px 36px; }
+}
+
+.wizard-head {
+  text-align: center;
+  max-width: 520px;
+  margin: 0 auto 24px;
+}
+
+.wizard-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.6vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  margin: 8px 0 10px;
+}
+
+.wizard-head p {
+  color: var(--muted);
+  font-size: 0.96rem;
+}
+
+.wizard-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.wizard-footer-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.wizard-footer-nav #generateBtn {
+  width: auto;
+  margin-top: 0;
+  min-width: 190px;
+}
+
+@media (max-width: 520px) {
+  .wizard-footer-nav {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .wizard-footer-nav #generateBtn {
+    width: 100%;
+  }
+}
+
+/* Platform Checkboxes */
+.platform-checks {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 600px) {
+  .platform-checks {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.check-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line);
+  background: var(--bg-elevated);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s var(--ease-spring);
+}
+
+.check-card input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.check-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+
+.check-card.checked {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 6px 18px -10px var(--accent-glow);
+}
+
+.check-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.check-label strong {
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.check-label small {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.check-box {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  color: transparent;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.check-card.checked .check-box {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Step 3 Drafts Grid */
+.drafts-grid-step {
+  display: grid;
+  gap: 16px;
+}
+
+.listen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

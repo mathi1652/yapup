@@ -1,5 +1,5 @@
 /* ==========================================================================
-   YapUp — Studio Controller (Recorder, Waveform, Drafts, Share, TTS Player)
+   YapUp — Studio Wizard Controller (Yap -> Review -> Post)
    ========================================================================== */
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -7,9 +7,16 @@
   if (!statusEl || !$("recordBtn")) return;
 
   const ui = window.YapUI;
-  const RING_CIRCUMFERENCE = 314; // r = 50 -> 2*pi*50 ≈ 314
-  const CHAR_RING = 56.5; // r = 9 -> 2*pi*9 ≈ 56.5
+  const RING_CIRCUMFERENCE = 314;
+  const CHAR_RING = 56.5;
 
+  // Built-in Tanglish sample so "Load sample Tanglish idea" ALWAYS works,
+  // even when a real Sarvam API key is configured on production.
+  const SAMPLE_TANGLISH_TRANSCRIPT =
+    "Naan daily content post pannanumnu ninaikkiren, aana idea varra nerathula naan bike ottitu iruppen illa gym la iruppen. Veetukku vandhu ukkandhu type pannum podhu andha idea voda energyye poyidum. Adhaan voice note la pesitta, adhuve post aayidanum.";
+
+  let currentStep = 1;
+  let maxUnlockedStep = 1;
   let outputLanguage = "mine";
   let spokenLanguage = "unknown";
   let currentAudio = null;
@@ -31,45 +38,94 @@
     if (kind) statusEl.classList.add(kind);
   }
 
-  function setStep(activeStep) {
+  function goToStep(step, { unlock = false } = {}) {
+    if (unlock && step > maxUnlockedStep) maxUnlockedStep = step;
+    if (step > maxUnlockedStep) return;
+    currentStep = step;
+
+    document.querySelectorAll(".wizard-step").forEach((el) => {
+      el.classList.toggle("active", Number(el.dataset.step) === step);
+    });
+
     document.querySelectorAll("[data-step-pill]").forEach((pill) => {
       const n = Number(pill.dataset.stepPill);
-      pill.classList.toggle("active", n === activeStep);
-      pill.classList.toggle("done", n < activeStep);
+      pill.classList.toggle("active", n === step);
+      pill.classList.toggle("done", n < step || (n <= maxUnlockedStep && n !== step));
+      pill.setAttribute("aria-selected", String(n === step));
+      pill.disabled = n > maxUnlockedStep;
     });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  // Clickable stepper & Back buttons
+  document.querySelectorAll("[data-step-pill]").forEach((pill) => {
+    pill.addEventListener("click", () => goToStep(Number(pill.dataset.stepPill)));
+  });
+  document.querySelectorAll("[data-goto-step]").forEach((btn) => {
+    btn.addEventListener("click", () => goToStep(Number(btn.dataset.gotoStep)));
+  });
+
+  // Pre-select language from query string (?lang=ta-IN)
+  const params = new URLSearchParams(window.location.search);
+  const presetLang = params.get("lang");
+  if (presetLang && $("spokenLanguage")) {
+    $("spokenLanguage").value = presetLang;
+    spokenLanguage = presetLang;
+  }
+
+  function getSelectedPlatforms() {
+    return {
+      x: Boolean($("pickX")?.checked),
+      linkedin: Boolean($("pickLinkedin")?.checked),
+      instagram: Boolean($("pickInstagram")?.checked),
+    };
+  }
+
+  function syncPlatformCardsUI() {
+    document.querySelectorAll("[data-check-card]").forEach((card) => {
+      const input = card.querySelector('input[type="checkbox"]');
+      card.classList.toggle("checked", Boolean(input?.checked));
+    });
+    const igChecked = Boolean($("pickInstagram")?.checked);
+    const igWrap = $("igFormatWrap");
+    if (igWrap) {
+      igWrap.style.opacity = igChecked ? "1" : "0.45";
+      if ($("igFormat")) $("igFormat").disabled = !igChecked;
+    }
+  }
+
+  ["pickX", "pickLinkedin", "pickInstagram"].forEach((id) => {
+    $(id)?.addEventListener("change", syncPlatformCardsUI);
+  });
+  syncPlatformCardsUI();
 
   function updateRecordRing(secs) {
     const ring = $("ringFill");
     if (!ring) return;
-    const progress = Math.min(1, secs / 30);
-    ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
+    ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - Math.min(1, secs / 30)));
   }
 
   function updateXMeter() {
-    const text = $("textX")?.textContent || "";
-    const len = text.length;
-    const countEl = $("countX");
-    const meter = $("charMeterX");
-    const fill = $("charRingFill");
-    if (countEl) countEl.textContent = `${len}/280`;
-    if (meter) {
-      meter.classList.toggle("over", len > 280);
-      meter.classList.toggle("warn", len > 240 && len <= 280);
+    const len = ($("textX")?.textContent || "").length;
+    if ($("countX")) $("countX").textContent = `${len}/280`;
+    if ($("charMeterX")) {
+      $("charMeterX").classList.toggle("over", len > 280);
+      $("charMeterX").classList.toggle("warn", len > 240 && len <= 280);
     }
-    if (fill) {
-      const pct = Math.min(1, len / 280);
-      fill.style.strokeDashoffset = String(CHAR_RING * (1 - pct));
+    if ($("charRingFill")) {
+      $("charRingFill").style.strokeDashoffset = String(CHAR_RING * (1 - Math.min(1, len / 280)));
     }
   }
 
   function syncInstagramLabel() {
     const val = $("igFormat")?.value || "reel";
-    const lbl = $("igSubLabel");
-    if (lbl) lbl.textContent = val === "carousel" ? "Carousel slides" : "20 second reel script";
+    if ($("igSubLabel")) {
+      $("igSubLabel").textContent = val === "carousel" ? "Carousel slides" : "20 second reel script";
+    }
   }
 
-  // Live Health check (Demo mode banner)
+  // Health check for demo banner
   fetch("/api/health")
     .then((r) => r.json())
     .then((h) => {
@@ -77,19 +133,7 @@
     })
     .catch(() => {});
 
-  // Hero language chips -> sync with spokenLanguage select
-  document.querySelectorAll("[data-pick-lang]").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      const code = chip.dataset.pickLang;
-      document.querySelectorAll("[data-pick-lang]").forEach((c) => c.classList.toggle("active", c === chip));
-      const select = $("spokenLanguage");
-      if (select) select.value = code;
-      ui?.toast(`Language set to ${chip.textContent.trim()}`);
-      $("studio")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  });
-
-  // Tone chips -> toggle phrases inside #include
+  // Tone chips
   document.querySelectorAll("[data-tone]").forEach((chip) => {
     chip.addEventListener("click", () => {
       const phrase = chip.dataset.tone;
@@ -110,7 +154,7 @@
     });
   });
 
-  // Audio waveform animation using Web Audio AnalyserNode
+  // Live waveform
   function startWaveform(stream) {
     const wave = $("waveform");
     wave?.classList.remove("idle");
@@ -128,15 +172,12 @@
         analyser.getByteFrequencyData(data);
         waveBars.forEach((bar, i) => {
           const v = data[i % data.length] || 0;
-          const h = Math.max(7, Math.round((v / 255) * 42));
-          bar.style.height = `${h}px`;
+          bar.style.height = `${Math.max(7, Math.round((v / 255) * 42))}px`;
         });
         rafId = requestAnimationFrame(tick);
       };
       tick();
-    } catch {
-      // Fallback: CSS animated heights
-    }
+    } catch {}
   }
 
   function stopWaveform() {
@@ -152,10 +193,8 @@
     waveBars.forEach((b) => (b.style.height = ""));
   }
 
-  // Transcribe helper
   async function transcribe(blob, filename) {
     setStatus("Listening to your voice note...");
-    ui?.setMascotMood("thinking", "Transcribing your idea... ✨");
     const res = await fetch("/api/transcribe", {
       method: "POST",
       headers: {
@@ -165,19 +204,17 @@
       },
       body: blob,
     });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Transcription failed.");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Transcription failed (HTTP ${res.status}).`);
     $("transcript").value = data.transcript;
     if (data.language_code) spokenLanguage = data.language_code;
-    setStep(2);
-    ui?.setMascotMood("ready", "Transcript ready! Review & draft 👌");
+    goToStep(2, { unlock: true });
     setStatus(
       data.demo
-        ? "Sample transcript loaded. Edit it, then make your drafts."
-        : "Transcript ready. Check it, then hit Make my drafts.",
+        ? "Sample transcript loaded. Review it, pick platforms, and generate drafts."
+        : "Transcript ready. Review it, pick platforms, and generate drafts.",
       "success"
     );
-    $("transcript").focus({ preventScroll: true });
   }
 
   // Record button
@@ -186,8 +223,6 @@
       recorder.stop();
       return;
     }
-    if ($("textX").textContent.trim() && !confirm("Clear the current drafts and record a new idea?")) return;
-
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       chunks = [];
@@ -210,7 +245,6 @@
           await transcribe(blob, `voice-note.${ext}`);
         } catch (e) {
           setStatus(e.message, "error");
-          ui?.setMascotMood("idle", "Oops, try recording again!");
         }
       };
 
@@ -223,8 +257,6 @@
       $("recIconStop").style.display = "";
       $("recBadge").classList.add("recording");
       $("recBadge").innerHTML = '<span class="dot"></span> Listening';
-      setStep(1);
-      ui?.setMascotMood("listening", "I'm listening... yap away! 🎙️");
       setStatus("Recording. Speak your idea, one clear point is enough.");
       startWaveform(stream);
 
@@ -242,7 +274,7 @@
   });
 
   // Upload & Drag-and-drop audio
-  $("upload").addEventListener("change", async (e) => {
+  $("upload")?.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
@@ -278,16 +310,22 @@
     });
   }
 
-  // Try sample idea
-  async function loadSample() {
-    try {
-      await transcribe(new Blob(["sample"], { type: "audio/webm" }), "sample.webm");
-    } catch (e) {
-      setStatus(e.message, "error");
-    }
-  }
-  $("sampleBtn")?.addEventListener("click", loadSample);
-  $("emptySampleBtn")?.addEventListener("click", loadSample);
+  // Load sample Tanglish idea (instant client-side, always works!)
+  $("sampleBtn")?.addEventListener("click", () => {
+    $("transcript").value = SAMPLE_TANGLISH_TRANSCRIPT;
+    spokenLanguage = "ta-IN";
+    if ($("spokenLanguage")) $("spokenLanguage").value = "ta-IN";
+    goToStep(2, { unlock: true });
+    setStatus("Sample Tanglish idea loaded. Edit it or pick platforms, then generate drafts.", "success");
+    ui?.toast("Sample Tanglish idea loaded", "success");
+  });
+
+  // Type it instead -> jump to Step 2
+  $("typeInsteadBtn")?.addEventListener("click", () => {
+    goToStep(2, { unlock: true });
+    setStatus("Type your idea below, pick your platforms, and hit Make my drafts.");
+    setTimeout(() => $("transcript")?.focus(), 200);
+  });
 
   // Output language toggle
   for (const [id, lang] of [
@@ -303,52 +341,58 @@
 
   $("igFormat")?.addEventListener("change", syncInstagramLabel);
 
-  // Show drafts helper
-  function displayDrafts(data) {
+  function displayDrafts(data, platforms = getSelectedPlatforms()) {
     $("textX").textContent = data.x || "";
     $("textLinkedin").textContent = data.linkedin || "";
     $("textInstagramCaption").textContent = data.instagram_caption || "";
     $("textInstagramReel").textContent = data.instagram_reel_script || "";
     updateXMeter();
     syncInstagramLabel();
-    $("draftsEmpty").style.display = "none";
-    for (const id of ["cardX", "cardLinkedin", "cardInstagram"]) {
-      $(id).classList.remove("show");
-      void $(id).offsetWidth;
-      $(id).classList.add("show");
-    }
-    setStep(3);
+
+    $("cardX").classList.toggle("show", Boolean(platforms.x));
+    $("cardLinkedin").classList.toggle("show", Boolean(platforms.linkedin));
+    $("cardInstagram").classList.toggle("show", Boolean(platforms.instagram));
+
+    goToStep(3, { unlock: true });
   }
 
-  // Generate Drafts
+  // Generate drafts
   $("generateBtn").addEventListener("click", async () => {
     const transcript = $("transcript").value.trim();
     if (!transcript) {
-      setStatus("Speak, upload, or type your idea first.", "error");
+      setStatus("Speak or type your idea first.", "error");
       ui?.toast("Add your idea first!", "error");
       return;
     }
+    const platforms = getSelectedPlatforms();
+    if (!platforms.x && !platforms.linkedin && !platforms.instagram) {
+      setStatus("Select at least one platform (X, LinkedIn, or Instagram).", "error");
+      ui?.toast("Pick at least 1 platform", "error");
+      return;
+    }
+
     const btn = $("generateBtn");
     const orig = btn.innerHTML;
     btn.disabled = true;
-    btn.textContent = "Writing your 3 drafts...";
-    setStatus("Turning your idea into X, LinkedIn and Instagram drafts...");
-    ui?.setMascotMood("thinking", "Cooking your 3 drafts... 🍳");
+    btn.textContent = "Writing your drafts...";
+    setStatus("Generating drafts for your selected platforms...");
 
     try {
       const igFormat = $("igFormat")?.value || "reel";
-      const include = `${$("include").value.trim()} Instagram format: ${igFormat}`.trim();
+      const includeParts = [];
+      if ($("include").value.trim()) includeParts.push($("include").value.trim());
+      if (platforms.instagram) includeParts.push(`Instagram format: ${igFormat}`);
+
       const res = await fetch("/api/drafts", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ transcript, outputLanguage, include }),
+        body: JSON.stringify({ transcript, outputLanguage, include: includeParts.join(" ") }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `Draft generation failed (HTTP ${res.status}).`);
 
-      displayDrafts(data);
+      displayDrafts(data, platforms);
 
-      // Save to History + update streak
       const history = ui?.readHistory() || [];
       history.unshift({
         at: new Date().toISOString(),
@@ -357,48 +401,61 @@
         linkedin: data.linkedin,
         instagram_caption: data.instagram_caption,
         instagram_reel_script: data.instagram_reel_script,
+        platforms,
       });
       ui?.writeHistory(history);
       ui?.updateHistoryBadges();
 
-      ui?.setMascotMood("ready", "Semma! 3 drafts ready 🎉");
-      ui?.toast("3 drafts ready!", "success");
+      const count = [platforms.x, platforms.linkedin, platforms.instagram].filter(Boolean).length;
+      ui?.toast(`${count} draft${count > 1 ? "s" : ""} ready!`, "success");
       setStatus(
         data.demo
           ? "Sample drafts shown. Add a Sarvam key for live AI drafts."
-          : "Drafts ready. Tweak inline, listen, copy, or post.",
+          : "Drafts ready. Edit inline, listen, copy, or post.",
         "success"
       );
-      if (window.innerWidth < 980) {
-        $("draftsCol").scrollIntoView({ behavior: "smooth", block: "start" });
-      }
     } catch (e) {
       setStatus(e.message, "error");
-      ui?.setMascotMood("idle", "Could not generate drafts.");
     } finally {
       btn.disabled = false;
       btn.innerHTML = orig;
     }
   });
 
-  // Load from History drawer
+  // New idea reset
+  $("newIdeaBtn")?.addEventListener("click", () => {
+    stopAudio();
+    $("transcript").value = "";
+    $("include").value = "";
+    $("timer").textContent = "0:00 / 0:30";
+    updateRecordRing(0);
+    document.querySelectorAll("[data-tone]").forEach((c) => c.classList.remove("active"));
+    maxUnlockedStep = 1;
+    goToStep(1, { unlock: true });
+    setStatus("");
+  });
+
+  // Load saved draft from History drawer
   document.addEventListener("yapup:loadHistory", (e) => {
     const item = e.detail;
     if (!item) return;
     $("transcript").value = item.transcript || "";
-    displayDrafts(item);
+    const platforms = item.platforms || { x: true, linkedin: Boolean(item.linkedin), instagram: Boolean(item.instagram_caption) };
+    $("pickX").checked = Boolean(platforms.x);
+    $("pickLinkedin").checked = Boolean(platforms.linkedin);
+    $("pickInstagram").checked = Boolean(platforms.instagram);
+    syncPlatformCardsUI();
+    displayDrafts(item, platforms);
     setStatus("Loaded saved draft from history.", "success");
-    ui?.toast("Loaded from history");
   });
 
-  // Inline edit -> keep X character meter live
+  // Inline X char meter
   $("textX")?.addEventListener("input", updateXMeter);
 
-  // Copy buttons (fixed icon preservation + toast)
+  // Copy buttons
   document.querySelectorAll("[data-copy]").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const target = $(btn.dataset.copy);
-      const text = target?.textContent?.trim() || "";
+      const text = $(btn.dataset.copy)?.textContent?.trim() || "";
       if (!text) return;
       try {
         await navigator.clipboard.writeText(text);
@@ -414,13 +471,12 @@
     });
   });
 
-  // Direct Share buttons
+  // Direct Share
   $("shareX")?.addEventListener("click", () => {
     const text = $("textX").textContent.trim();
     if (!text) return;
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   });
-
   $("shareLinkedin")?.addEventListener("click", async () => {
     const text = $("textLinkedin").textContent.trim();
     if (!text) return;
@@ -430,7 +486,6 @@
     } catch {}
     window.open("https://www.linkedin.com/feed/?shareActive=true", "_blank", "noopener,noreferrer");
   });
-
   $("shareIg")?.addEventListener("click", async () => {
     const cap = $("textInstagramCaption").textContent.trim();
     if (!cap) return;
@@ -441,12 +496,21 @@
     window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
   });
 
-  // Voice Preview Player
+  // Upgraded Voice Preview Player (SVG Play / Pause / Stop icons)
   const playerBar = $("playerBar");
   const playerWave = $("playerWave");
   const playerFill = $("playerFill");
   const playerLabel = $("playerLabel");
   const pauseBtn = $("pauseBtn");
+  const iconPause = $("iconPause");
+  const iconPlay = $("iconPlay");
+
+  function setPlayingIcon(isPlaying) {
+    if (iconPause) iconPause.style.display = isPlaying ? "" : "none";
+    if (iconPlay) iconPlay.style.display = isPlaying ? "none" : "";
+    if (pauseBtn) pauseBtn.setAttribute("aria-label", isPlaying ? "Pause" : "Resume");
+    playerWave?.classList.toggle("paused", !isPlaying);
+  }
 
   function stopAudio() {
     if (currentAudio) {
@@ -454,19 +518,18 @@
       currentAudio.currentTime = 0;
     }
     if ("speechSynthesis" in window) speechSynthesis.cancel();
-    playerBar.classList.remove("show");
-    playerWave.classList.add("paused");
-    playerFill.style.width = "0%";
+    playerBar?.classList.remove("show");
+    setPlayingIcon(false);
+    if (playerFill) playerFill.style.width = "0%";
   }
 
   document.querySelectorAll("[data-listen]").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const targetId = btn.dataset.listen;
-      const text = ($(targetId)?.textContent || "").replace(/https?:\/\/\S+/g, "link attached").trim();
+      const text = ($(btn.dataset.listen)?.textContent || "").replace(/https?:\/\/\S+/g, "link attached").trim();
       if (!text) return;
       const label = btn.dataset.label || "Voice preview";
       btn.disabled = true;
-      setStatus("Preparing Bulbul voice preview...");
+      setStatus("Preparing voice preview...");
 
       try {
         const res = await fetch("/api/tts", {
@@ -489,8 +552,7 @@
           });
           currentAudio.addEventListener("ended", stopAudio);
           playerLabel.textContent = label;
-          pauseBtn.textContent = "⏸";
-          playerWave.classList.remove("paused");
+          setPlayingIcon(true);
           playerBar.classList.add("show");
           await currentAudio.play();
           setStatus("Playing voice preview.", "success");
@@ -520,12 +582,10 @@
     if (!currentAudio) return;
     if (currentAudio.paused) {
       currentAudio.play();
-      pauseBtn.textContent = "⏸";
-      playerWave.classList.remove("paused");
+      setPlayingIcon(true);
     } else {
       currentAudio.pause();
-      pauseBtn.textContent = "▶";
-      playerWave.classList.add("paused");
+      setPlayingIcon(false);
     }
   });
 
@@ -568,7 +628,7 @@
             },
             body: blob,
           });
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.error || "Could not add that note.");
           $("include").value = `${$("include").value.trim()} ${data.transcript}`.trim();
           setStatus("Added to things to include.", "success");
@@ -587,4 +647,7 @@
       setStatus("Microphone permission was blocked.", "error");
     }
   });
+
+  // Start at Step 1
+  goToStep(1, { unlock: true });
 })();
