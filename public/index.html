@@ -125,6 +125,7 @@
       <button id="langTanglish" class="active" type="button">My language</button>
       <button id="langEnglish" type="button">English</button>
     </div>
+    <textarea id="include" placeholder="Things to include, optional. A link, a fact, a report line." style="min-height:64px"></textarea>
     <button id="generateBtn" type="button">Make my drafts</button>
   </section>
 
@@ -167,6 +168,7 @@
 const $ = (id) => document.getElementById(id);
 const status = $("status");
 let outputLanguage = "mine";
+let currentAudio = null;
 let spokenLanguage = "unknown";
 
 function setStatus(message, isError = false) {
@@ -196,6 +198,9 @@ async function transcribe(blob, filename) {
 let recorder = null, chunks = [], timerId = null, startedAt = 0;
 $("recordBtn").addEventListener("click", async () => {
   if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  if ($("textX").textContent && !confirm("Remove the old drafts and record a new idea?")) return;
+  for (const id of ["textX","textLinkedin","textInstagramCaption","textInstagramReel"]) $(id).textContent = "";
+  for (const id of ["cardX","cardLinkedin","cardInstagram"]) $(id).classList.remove("show");
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     chunks = [];
@@ -254,7 +259,7 @@ $("generateBtn").addEventListener("click", async () => {
     const res = await fetch("/api/drafts", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ transcript, outputLanguage }),
+      body: JSON.stringify({ transcript, outputLanguage, include: $("include").value.trim() }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Draft generation failed.");
@@ -295,13 +300,18 @@ document.querySelectorAll("[data-listen]").forEach(btn => {
       });
       if (res.ok) {
         const url = URL.createObjectURL(await res.blob());
-        await new Audio(url).play();
+        if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+        if ("speechSynthesis" in window) speechSynthesis.cancel();
+        currentAudio = new Audio(url);
+        await currentAudio.play();
         setStatus("Playing voice preview.");
       } else {
         const data = await res.json().catch(() => ({}));
         if (data.demo && "speechSynthesis" in window) {
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = btn.dataset.lang || "ta-IN";
+          if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+          speechSynthesis.cancel();
           speechSynthesis.speak(utter);
           setStatus("Demo mode, reading with your browser voice.");
         } else {

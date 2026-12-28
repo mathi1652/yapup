@@ -55,15 +55,15 @@ async function draftModel(env, messages) {
 }
 
 async function drafts(env, request) {
-  const { transcript, outputLanguage } = await request.json();
+  const { transcript, outputLanguage, include } = await request.json();
   if (!transcript?.trim()) return json({ error: "Transcript is empty. Speak or type your idea first." }, 400);
   if (transcript.length > 3000) return json({ error: "That transcript is too long for one post idea." }, 400);
   if (!env.SARVAM_API_KEY) return json({ ...SAMPLE_DRAFTS, demo: true });
   const lang = outputLanguage === "english" ? "english" : "mine";
-  let result = await draftModel(env, buildDraftMessages(transcript.trim(), lang));
+  let result = await draftModel(env, buildDraftMessages(transcript.trim(), lang, String(include || "").slice(0, 1000)));
   if (result.x.length > 280) {
     const retry = await draftModel(env, [
-      ...buildDraftMessages(transcript.trim(), lang),
+      ...buildDraftMessages(transcript.trim(), lang, String(include || "").slice(0, 1000)),
       { role: "user", content: `Your previous X draft was ${result.x.length} characters, over the limit. Rewrite all drafts, and keep x under 240 characters this time: ${result.x}` },
     ]);
     if (retry.x.length < result.x.length) result = retry;
