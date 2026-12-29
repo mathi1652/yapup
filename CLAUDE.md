@@ -38,7 +38,7 @@ They have already drifted, so local behaviour does not prove production behaviou
 
 ## Draft contract
 
-The model must return JSON with exactly `x`, `linkedin`, `instagram_caption` and `instagram_reel_script`. These keys run through the prompt, `parseDrafts`, both backends, `studio.js` rendering and the saved history, so renaming one touches all of them. `parseDrafts` strips code fences and replaces long dashes. If `x` exceeds 280 characters, each backend retries once and keeps the shorter result.
+The model must return JSON with exactly `x`, `linkedin`, `instagram_caption` and `instagram_reel_script`. These keys run through the prompt, `parseDrafts`, both backends, `studio.js` rendering and the saved history, so renaming one touches all of them. `parseDrafts` strips code fences and replaces long dashes. `draftWithRetry` (shared by both backends) retries once if `x` exceeds 280 characters or `looksEnglish` rejects `linkedin`, and only replaces the field that was wrong.
 
 `outputLanguage` is `"mine"` (keep the speaker's mix in Roman script, except LinkedIn, which is always English) or `"english"`. All drafts are always generated; platform checkboxes only control which cards are shown.
 
