@@ -367,25 +367,34 @@ a {
   letter-spacing: -0.03em;
 }
 
-.brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--accent);
-  display: grid;
-  place-items: center;
-  color: #fff;
-  box-shadow: 0 6px 14px -4px var(--accent-glow);
+.brand-logo {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
   transition: transform 0.25s var(--ease-spring);
 }
 
-.brand:hover .brand-mark {
-  transform: rotate(-8deg) scale(1.06);
+@media (min-width: 640px) {
+  .brand-logo { height: 36px; }
 }
 
-.brand > span:not(.brand-mark) {
-  color: var(--accent);
-  margin-left: -10px;
+.brand-logo-dark,
+.sarvam-logo-dark {
+  display: none;
+}
+
+[data-theme="dark"] .brand-logo-light,
+[data-theme="dark"] .sarvam-logo-light {
+  display: none;
+}
+
+[data-theme="dark"] .brand-logo-dark,
+[data-theme="dark"] .sarvam-logo-dark {
+  display: block;
+}
+
+.brand:hover .brand-logo {
+  transform: scale(1.04);
 }
 
 .nav-links {
@@ -569,6 +578,64 @@ a {
   }
 }
 
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+@media (min-width: 920px) {
+  .hero-badges { justify-content: flex-start; }
+}
+
+.sarvam-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px 6px 11px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--surface), var(--surface-soft));
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  box-shadow: 0 8px 22px -10px var(--accent-glow), var(--shadow-xs);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.sarvam-badge:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 26px -10px var(--accent-glow), var(--shadow-sm);
+}
+
+.sarvam-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+  flex-shrink: 0;
+}
+
+.sarvam-logo {
+  height: 14px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.sarvam-badge .sarvam-logo {
+  height: 15px;
+}
+
+[data-theme="dark"] .sarvam-badge {
+  background: linear-gradient(135deg, var(--surface), var(--surface-soft));
+}
+
 .hero-title {
   font-family: var(--font-display);
   font-size: clamp(2.55rem, 6vw, 4.4rem);
@@ -686,6 +753,7 @@ a {
 
 /* Interactive Mascot Stage */
 .mascot-stage {
+  --mascot-size: 235px;
   order: 1;
   position: relative;
   display: grid;
@@ -697,6 +765,7 @@ a {
 
 @media (min-width: 920px) {
   .mascot-stage {
+    --mascot-size: 295px;
     order: 2;
     min-height: 430px;
   }
@@ -789,18 +858,15 @@ a {
   background: none;
   border: none;
   padding: 0;
-  width: 235px;
-  height: 235px;
+  width: var(--mascot-size);
+  height: var(--mascot-size);
   display: grid;
   place-items: center;
   cursor: pointer;
+  perspective: 900px;
   animation: mascotFloat 4.2s ease-in-out infinite;
   transition: transform 0.25s var(--ease-spring);
   -webkit-tap-highlight-color: transparent;
-}
-
-@media (min-width: 920px) {
-  .mascot-btn { width: 295px; height: 295px; }
 }
 
 .mascot-btn:hover {
@@ -808,7 +874,63 @@ a {
 }
 
 .mascot-btn.bouncing {
-  animation: mascotBounce 0.55s var(--ease-spring);
+  animation: mascotBounce 0.62s var(--ease-spring);
+}
+
+.mascot-3d {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  will-change: transform;
+}
+
+.mascot-3d::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at var(--glare-x, 32%) var(--glare-y, 26%), rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 44%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.mascot-stage:hover .mascot-3d::after,
+.mascot-stage.is-tracking .mascot-3d::after {
+  opacity: 0.7;
+}
+
+.mascot-shadow {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--mascot-size) / 2 + 2px);
+  width: 160px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(24, 20, 17, 0.3), transparent 70%);
+  filter: blur(6px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 1;
+  animation: shadowPulse 4.2s ease-in-out infinite;
+}
+
+@media (min-width: 920px) {
+  .mascot-shadow { width: 190px; height: 26px; }
+}
+
+[data-theme="dark"] .mascot-shadow {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.58), transparent 70%);
+}
+
+@keyframes shadowPulse {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.75; }
+  50% { transform: translateX(-50%) scale(0.82); opacity: 0.42; }
 }
 
 @keyframes mascotFloat {
@@ -817,17 +939,36 @@ a {
 }
 
 @keyframes mascotBounce {
-  0% { transform: scale(1) rotate(0deg); }
-  30% { transform: scale(1.12, 0.92) rotate(-4deg); }
-  65% { transform: scale(0.95, 1.07) rotate(3deg); }
-  100% { transform: scale(1) rotate(0deg); }
+  0% { transform: scale(1) rotate(0deg) translateY(0); }
+  18% { transform: scale(1.09, 0.88) rotate(-5deg) translateY(7px); }
+  44% { transform: scale(0.93, 1.09) rotate(4deg) translateY(-22px); }
+  68% { transform: scale(1.04, 0.96) rotate(-3deg) translateY(0); }
+  84% { transform: scale(0.98, 1.02) rotate(2deg) translateY(-6px); }
+  100% { transform: scale(1) rotate(0deg) translateY(0); }
 }
 
-.mascot-svg {
+.mascot-img {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 22px 34px rgba(232, 93, 31, 0.28));
-  overflow: visible;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  border: 4px solid var(--surface);
+  background: #f4ece1;
+  box-shadow: 0 22px 44px rgba(232, 93, 31, 0.26), var(--shadow-sm);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: 50% 75%;
+  backface-visibility: hidden;
+  animation: mascotBreathe 4.6s ease-in-out infinite;
+}
+
+@keyframes mascotBreathe {
+  0%, 100% { transform: translateY(0) rotate(-1.3deg) scale(1); }
+  25% { transform: translateY(-3px) rotate(1.4deg) scale(1.015); }
+  50% { transform: translateY(0) rotate(1.2deg) scale(1.025); }
+  75% { transform: translateY(-2px) rotate(-1.4deg) scale(1.01); }
 }
 
 /* Mascot Mood States */
@@ -932,20 +1073,20 @@ a {
 
 [data-theme="dark"] .fb-x .fb-icon { background: #fff; color: #14110e; }
 
-.fb-x { left: 2%; top: 22%; animation: bobA 5.2s ease-in-out infinite; }
+.fb-x { left: -4%; top: 36%; animation: bobA 5.2s ease-in-out infinite; }
 .fb-li { right: 0%; top: 18%; animation: bobB 5.8s ease-in-out infinite; }
 .fb-ig { right: 4%; bottom: 16%; animation: bobA 6.1s ease-in-out infinite 0.5s; }
 .fb-mic { left: 4%; bottom: 14%; animation: bobB 5.4s ease-in-out infinite 0.8s; }
 
 @media (max-width: 520px) {
-  .mascot-stage { min-height: 330px; padding: 26px 0 34px; }
-  .mascot-btn { width: 200px; height: 200px; }
+  .mascot-stage { --mascot-size: 210px; min-height: 340px; padding: 0; }
   .float-badge { padding: 5px 9px; font-size: 0.7rem; }
   .float-badge .fb-icon { width: 17px; height: 17px; font-size: 0.65rem; }
-  .fb-x { left: 0; top: 14%; }
-  .fb-li { right: 0; top: 14%; }
-  .fb-ig { right: 0; bottom: 2%; }
-  .fb-mic { left: 0; bottom: 2%; }
+  /* Keep the antennas and waving hand clear: badges sit around the feet */
+  .fb-x { left: 0; top: auto; bottom: 19%; }
+  .fb-li { right: 0; top: auto; bottom: 19%; }
+  .fb-ig { right: 4%; bottom: 3%; }
+  .fb-mic { left: 4%; bottom: 3%; }
 }
 
 @keyframes bobA {
@@ -1047,7 +1188,8 @@ a {
   margin: 0 auto 20px;
   max-width: 720px;
   padding: 10px 18px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius);
+  text-wrap: balance;
   background: var(--marigold-soft);
   border: 1px solid color-mix(in srgb, var(--marigold) 40%, transparent);
   color: var(--ink);
@@ -1148,6 +1290,12 @@ a {
   background: transparent;
   transition: var(--transition);
   text-align: center;
+}
+
+#status:empty {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
 }
 
 #status:not(:empty) {
@@ -2352,11 +2500,15 @@ a {
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
-  transition: transform 0.32s var(--ease-spring);
+  /* Hidden when closed so its shadow and buttons do not leak into the page */
+  visibility: hidden;
+  transition: transform 0.32s var(--ease-spring), visibility 0s 0.32s;
 }
 
 .drawer.open {
   transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.32s var(--ease-spring);
 }
 
 .drawer-head {
@@ -2462,7 +2614,12 @@ a {
   margin-top: 40px;
   border-top: 1px solid var(--line);
   background: var(--surface-soft);
-  padding: 36px 0 96px;
+  padding: 36px 0 44px;
+}
+
+/* Room for the floating voice preview player */
+.studio-page ~ .site-footer {
+  padding-bottom: 96px;
 }
 
 .footer-grid {
@@ -2477,8 +2634,11 @@ a {
   .footer-grid {
     flex-direction: row;
     justify-content: space-between;
+    gap: 32px;
     text-align: left;
   }
+  .footer-links { flex-wrap: nowrap; flex-shrink: 0; white-space: nowrap; }
+  .site-footer .footer-credit { justify-content: flex-end; }
 }
 
 .footer-links {
@@ -2496,8 +2656,25 @@ a {
 }
 
 .footer-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
   font-size: 0.84rem;
   color: var(--muted);
+}
+
+.footer-sarvam {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.footer-sarvam .sarvam-logo {
+  height: 13px;
 }
 
 /* Scroll Reveal */
@@ -2545,7 +2722,6 @@ a {
 }
 
 button.step-pill {
-  font: inherit;
   cursor: pointer;
 }
 
@@ -2722,3 +2898,38 @@ button.step-pill:disabled {
   align-items: center;
   gap: 6px;
 }
+
+/* ==========================================================================
+   Small-screen header and text wrapping
+   ========================================================================== */
+h1, h2 { text-wrap: balance; }
+
+.brand,
+.icon-btn { flex-shrink: 0; }
+
+.streak-chip { white-space: nowrap; }
+
+.mobile-nav .btn-primary { color: #fff; }
+
+@media (max-width: 520px) {
+  .streak-word { display: none; }
+}
+
+@media (max-width: 374px) {
+  .site-nav .streak-chip { display: none; }
+}
+
+/* Keeps share buttons right-aligned when the action row wraps */
+.draft-actions .spacer + .btn { margin-left: auto; }
+
+/* Tablet: keep the badges close to the mascot and the bubble above it */
+@media (min-width: 521px) and (max-width: 919px) {
+  .mascot-stage {
+    width: min(100%, 500px);
+    min-height: 350px;
+    justify-self: center;
+  }
+}
+
+/* Closed voice player: no stray shadow, no focusable hidden buttons */
+#playerBar:not(.show) { visibility: hidden; box-shadow: none; }

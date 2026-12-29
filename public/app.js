@@ -115,7 +115,7 @@
     if (streakEl) {
       streakEl.classList.toggle("show", streak > 0);
       const num = streakEl.querySelector("[data-streak-num]");
-      if (num) num.textContent = `${streak}d streak`;
+      if (num) num.innerHTML = `${streak}d<span class="streak-word"> streak</span>`;
     }
   }
 
@@ -224,8 +224,70 @@
     const bubble = document.getElementById("mascotBubble");
     if (!stage || !btn) return;
 
-    const pupils = stage.querySelectorAll(".mascot-pupil");
-    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Live 3D tilt: mascot turns toward the pointer, with a gentle idle
+    // wander when nobody is interacting. Disabled for reduced-motion users.
+    const card = document.getElementById("mascot3d");
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (card && !prefersReduced) {
+      let targetX = 0, targetY = 0; // rotateX / rotateY goals (deg)
+      let curX = 0, curY = 0;
+      let lastPointer = 0;
+      let rafId = null;
+
+      function tick(now) {
+        if (!lastPointer || now - lastPointer > 2600) {
+          // Idle: slow cartoon sway so it feels alive without input
+          targetY = Math.sin(now / 2100) * 5;
+          targetX = Math.cos(now / 2600) * 3.5;
+        }
+        curX += (targetX - curX) * 0.11;
+        curY += (targetY - curY) * 0.11;
+        card.style.setProperty("--tilt-x", curX.toFixed(2) + "deg");
+        card.style.setProperty("--tilt-y", curY.toFixed(2) + "deg");
+        card.style.setProperty("--glare-x", (50 + (curY / 14) * 42).toFixed(1) + "%");
+        card.style.setProperty("--glare-y", (50 - (curX / 12) * 42).toFixed(1) + "%");
+        rafId = requestAnimationFrame(tick);
+      }
+
+      window.addEventListener(
+        "pointermove",
+        (e) => {
+          const rect = stage.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+          const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+          targetY = nx * 14;
+          targetX = -ny * 12;
+          lastPointer = performance.now();
+          stage.classList.add("is-tracking");
+          if (!rafId) rafId = requestAnimationFrame(tick);
+        },
+        { passive: true }
+      );
+
+      stage.addEventListener("pointerleave", () => {
+        stage.classList.remove("is-tracking");
+        lastPointer = 0;
+      });
+
+      // Pause the loop when the hero is off-screen; resume when it returns
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(
+          (entries) => {
+            const visible = entries[0].isIntersecting;
+            if (visible && !rafId) rafId = requestAnimationFrame(tick);
+            if (!visible && rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+          },
+          { threshold: 0.05 }
+        ).observe(stage);
+      } else {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
 
     function spawnRipple() {
       const r = document.createElement("span");
@@ -250,24 +312,6 @@
         }, 3600);
       }
     });
-
-    if (!prefersReduced) {
-      window.addEventListener(
-        "pointermove",
-        (e) => {
-          const rect = stage.getBoundingClientRect();
-          if (!rect.width || !rect.height) return;
-          const cx = rect.left + rect.width / 2;
-          const cy = rect.top + rect.height / 2;
-          const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 360));
-          const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 360));
-          pupils.forEach((p) => {
-            p.style.transform = `translate(${dx * 5}px, ${dy * 4}px)`;
-          });
-        },
-        { passive: true }
-      );
-    }
   }
 
   // 5. DOM Ready wiring

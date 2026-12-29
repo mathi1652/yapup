@@ -14,6 +14,7 @@ const MIME = {
   ".json": "application/json",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
 };
 
 // Simple per-IP rate limit so a public demo link cannot burn through credits.
