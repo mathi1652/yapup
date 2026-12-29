@@ -32,7 +32,10 @@
 
   const waveBars = Array.from(document.querySelectorAll("#waveform span"));
 
+  const mood = (name, message) => ui?.setMascotMood(name, message);
+
   function setStatus(message, kind = "") {
+    if (kind === "error") mood("idle", "Oops, let's try again 🙈");
     statusEl.textContent = message;
     statusEl.classList.remove("error", "success");
     if (kind) statusEl.classList.add(kind);
@@ -195,6 +198,7 @@
 
   async function transcribe(blob, filename) {
     setStatus("Listening to your voice note...");
+    mood("thinking", "Writing down what you said...");
     const res = await fetch("/api/transcribe", {
       method: "POST",
       headers: {
@@ -208,6 +212,7 @@
     if (!res.ok) throw new Error(data.error || `Transcription failed (HTTP ${res.status}).`);
     $("transcript").value = data.transcript;
     if (data.language_code) spokenLanguage = data.language_code;
+    mood("idle", "Got it! Check the words ✍️");
     goToStep(2, { unlock: true });
     setStatus(
       data.demo
@@ -258,6 +263,7 @@
       $("recBadge").classList.add("recording");
       $("recBadge").innerHTML = '<span class="dot"></span> Listening';
       setStatus("Recording. Speak your idea, one clear point is enough.");
+      mood("listening", "I'm all ears 👂");
       startWaveform(stream);
 
       timerId = setInterval(() => {
@@ -316,6 +322,7 @@
     spokenLanguage = "ta-IN";
     if ($("spokenLanguage")) $("spokenLanguage").value = "ta-IN";
     goToStep(2, { unlock: true });
+    mood("idle", "Nice idea! Pick your platforms 👇");
     setStatus("Sample Tanglish idea loaded. Edit it or pick platforms, then generate drafts.", "success");
     ui?.toast("Sample Tanglish idea loaded", "success");
   });
@@ -354,6 +361,7 @@
     $("cardInstagram").classList.toggle("show", Boolean(platforms.instagram));
 
     goToStep(3, { unlock: true });
+    mood("ready", "Your drafts are ready! 🎉");
   }
 
   // Generate drafts
@@ -376,6 +384,7 @@
     btn.disabled = true;
     btn.textContent = "Writing your drafts...";
     setStatus("Generating drafts for your selected platforms...");
+    mood("thinking", "Hmm, let me write... 💭");
 
     try {
       const igFormat = $("igFormat")?.value || "reel";
@@ -432,6 +441,7 @@
     document.querySelectorAll("[data-tone]").forEach((c) => c.classList.remove("active"));
     maxUnlockedStep = 1;
     goToStep(1, { unlock: true });
+    mood("idle", "Tap the mic to yap! 🎙️");
     setStatus("");
   });
 
@@ -513,6 +523,7 @@
   }
 
   function stopAudio() {
+    if ($("mascotStage")?.dataset.mood === "talking") mood("idle", "Sounds good? Post it! 🚀");
     if (currentAudio) {
       currentAudio.pause();
       currentAudio.currentTime = 0;
@@ -555,6 +566,7 @@
           setPlayingIcon(true);
           playerBar.classList.add("show");
           await currentAudio.play();
+          mood("talking", "Reading it out 🔊");
           setStatus("Playing voice preview.", "success");
         } else {
           const data = await res.json().catch(() => ({}));
@@ -563,7 +575,9 @@
             const utter = new SpeechSynthesisUtterance(text);
             utter.lang = btn.dataset.lang || "ta-IN";
             utter.rate = currentRate;
+            utter.onend = stopAudio;
             speechSynthesis.speak(utter);
+            mood("talking", "Reading it out 🔊");
             setStatus("Demo mode: reading with your browser voice.");
             ui?.toast("Playing browser voice preview");
           } else {
@@ -582,9 +596,11 @@
     if (!currentAudio) return;
     if (currentAudio.paused) {
       currentAudio.play();
+      mood("talking", "Reading it out 🔊");
       setPlayingIcon(true);
     } else {
       currentAudio.pause();
+      mood("idle", "Paused ⏸️");
       setPlayingIcon(false);
     }
   });

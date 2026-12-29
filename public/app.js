@@ -127,7 +127,7 @@
     if (countLabel) countLabel.textContent = `${items.length} saved`;
     if (!items.length) {
       body.innerHTML = `<div style="text-align:center;padding:36px 12px;color:var(--muted)">
-        <p style="font-size:1.6rem;margin-bottom:8px">🎙️</p>
+        <img src="/mascot/sleep.webp" alt="" width="150" height="150" style="margin:0 auto 8px">
         <p style="font-weight:700;color:var(--ink)">No drafts yet</p>
         <p style="font-size:0.86rem;margin-top:4px">Speak your first 30-second idea and your drafts will appear here automatically.</p>
       </div>`;
@@ -198,7 +198,7 @@
 
   // 4. Mascot Controller
   const QUIPS = [
-    "Tap me & say hi! 👋",
+    "Drag me for a spin! 🌀",
     "30 sec voice → 3 posts ✨",
     "Tanglish, Hinglish, anything!",
     "Bike idea? Don't lose it 🎙️",
@@ -224,71 +224,6 @@
     const bubble = document.getElementById("mascotBubble");
     if (!stage || !btn) return;
 
-    // Live 3D tilt: mascot turns toward the pointer, with a gentle idle
-    // wander when nobody is interacting. Disabled for reduced-motion users.
-    const card = document.getElementById("mascot3d");
-    const prefersReduced =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (card && !prefersReduced) {
-      let targetX = 0, targetY = 0; // rotateX / rotateY goals (deg)
-      let curX = 0, curY = 0;
-      let lastPointer = 0;
-      let rafId = null;
-
-      function tick(now) {
-        if (!lastPointer || now - lastPointer > 2600) {
-          // Idle: slow cartoon sway so it feels alive without input
-          targetY = Math.sin(now / 2100) * 5;
-          targetX = Math.cos(now / 2600) * 3.5;
-        }
-        curX += (targetX - curX) * 0.11;
-        curY += (targetY - curY) * 0.11;
-        card.style.setProperty("--tilt-x", curX.toFixed(2) + "deg");
-        card.style.setProperty("--tilt-y", curY.toFixed(2) + "deg");
-        card.style.setProperty("--glare-x", (50 + (curY / 14) * 42).toFixed(1) + "%");
-        card.style.setProperty("--glare-y", (50 - (curX / 12) * 42).toFixed(1) + "%");
-        rafId = requestAnimationFrame(tick);
-      }
-
-      window.addEventListener(
-        "pointermove",
-        (e) => {
-          const rect = stage.getBoundingClientRect();
-          if (!rect.width || !rect.height) return;
-          const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
-          const ny = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
-          targetY = nx * 14;
-          targetX = -ny * 12;
-          lastPointer = performance.now();
-          stage.classList.add("is-tracking");
-          if (!rafId) rafId = requestAnimationFrame(tick);
-        },
-        { passive: true }
-      );
-
-      stage.addEventListener("pointerleave", () => {
-        stage.classList.remove("is-tracking");
-        lastPointer = 0;
-      });
-
-      // Pause the loop when the hero is off-screen; resume when it returns
-      if ("IntersectionObserver" in window) {
-        new IntersectionObserver(
-          (entries) => {
-            const visible = entries[0].isIntersecting;
-            if (visible && !rafId) rafId = requestAnimationFrame(tick);
-            if (!visible && rafId) {
-              cancelAnimationFrame(rafId);
-              rafId = null;
-            }
-          },
-          { threshold: 0.05 }
-        ).observe(stage);
-      } else {
-        rafId = requestAnimationFrame(tick);
-      }
-    }
-
     function spawnRipple() {
       const r = document.createElement("span");
       r.className = "mascot-ripple";
@@ -297,9 +232,12 @@
     }
 
     btn.addEventListener("click", () => {
-      btn.classList.remove("bouncing");
-      void btn.offsetWidth;
-      btn.classList.add("bouncing");
+      // mascot3d.js animates the tap itself; this covers the still image fallback
+      if (!btn.classList.contains("is-3d")) {
+        btn.classList.remove("bouncing");
+        void btn.offsetWidth;
+        btn.classList.add("bouncing");
+      }
       spawnRipple();
       quipIdx = (quipIdx + 1) % QUIPS.length;
       if (bubble) {

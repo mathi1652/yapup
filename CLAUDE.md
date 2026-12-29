@@ -49,6 +49,9 @@ The model must return JSON with exactly `x`, `linkedin`, `instagram_caption` and
 `public/` is static HTML with vanilla JS. The nav, footer and `<head>` are copied into each of the four pages, so shared markup changes must be applied to all of them.
 
 - `app.js` loads on every page: theme, history drawer, streak, mascot, toasts. It exposes `window.YapUI`.
+- `mascot3d.js` (ES module, every page) turns each `[data-mascot="<pose>"]` element into a live three.js mascot, modelled in code. Its inner `<img>` is the poster and the fallback without WebGL. The nearest `[data-mood]` ancestor overrides the pose, so `studio.js` drives it through `YapUI.setMascotMood(mood, bubbleText)` on `#mascotStage`.
+- `/mascot/*.webp` are stills of the same model. After changing the model, regenerate them with `await YapMascot.snapshot("wave")` in the browser console (returns a WebP data URL).
+- `vendor/three.min.js` is a tree-shaken esbuild bundle of three 0.188.0 exporting only the classes `mascot3d.js` uses. Using another three class means rebuilding it.
 - `studio.js` loads only on `studio.html`, after `app.js`, and drives the three-step wizard (Yap, Review, Post).
 - The history drawer loads a saved draft into the studio by dispatching a `yapup:loadHistory` event on `document`.
 - History and theme live only in `localStorage` (`yapupHistory`, capped at 25, and `yapupTheme`). Nothing is stored on the server.

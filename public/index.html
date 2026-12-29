@@ -14,6 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Noto+Sans+Tamil:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
+  <script type="module" src="/mascot3d.js"></script>
 </head>
 <body class="dot-bg">
   <!-- Sticky Glass Navbar -->
@@ -40,6 +41,7 @@
           </svg>
           <span class="count-dot" id="historyCount">0</span>
         </button>
+        <a class="icon-btn nav-github" href="https://github.com/mathi1652/yapup" target="_blank" rel="noopener noreferrer" aria-label="YapUp on GitHub" title="View on GitHub"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-1.95c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.98 10.98 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.42.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle light or dark theme" title="Toggle theme">
           <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
@@ -66,6 +68,7 @@
     <a href="/studio.html">Studio</a>
     <a href="/how.html">How it works</a>
     <a href="/about.html">About</a>
+    <a href="https://github.com/mathi1652/yapup" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     <a class="btn btn-primary" href="/studio.html">Start Yapping</a>
   </nav>
 
@@ -129,7 +132,7 @@
 
         <!-- Large Interactive Mascot Centerpiece -->
         <div class="mascot-stage" id="mascotStage" data-mood="idle">
-          <div class="mascot-bubble" id="mascotBubble">Tap me &amp; say hi! 👋</div>
+          <div class="mascot-bubble" id="mascotBubble">Tap or drag me! 👋</div>
 
           <div class="mascot-rings" aria-hidden="true">
             <span class="mascot-ring r1"></span>
@@ -168,10 +171,8 @@
             <span class="fb-icon">●</span> 0:30 voice note
           </div>
 
-          <button class="mascot-btn" id="mascotBtn" type="button" aria-label="Interact with Yappy mascot">
-            <span class="mascot-3d" id="mascot3d">
-              <img class="mascot-img" src="/mascot.jpg" alt="YapUp mascot">
-            </span>
+          <button class="mascot-btn mascot-live" id="mascotBtn" type="button" data-mascot="wave" aria-label="Yappy, the YapUp mascot. Tap to say hi, drag or use the arrow keys to spin">
+            <img class="mascot-poster" src="/mascot/wave.webp" alt="" width="480" height="480">
           </button>
         </div>
       </div>
@@ -262,6 +263,7 @@
     <section class="section-block" style="padding-top:10px">
       <div class="container">
         <div class="cta-banner reveal">
+          <img class="cta-mascot" src="/mascot/cheer.webp" alt="" width="160" height="160" loading="lazy">
           <h2>Your next good post is already in your head.</h2>
           <p>Open the focused 3-step Voice Studio, yap for 30 seconds, and walk out with ready posts.</p>
           <div class="hero-ctas" style="justify-content:center">
