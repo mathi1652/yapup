@@ -44,6 +44,9 @@ function fakeModel(...replies) {
 test("looksEnglish tells English from Indian language mixes", () => {
   assert.ok(looksEnglish(SAMPLE_DRAFTS.linkedin));
   assert.ok(looksEnglish("Consistent training alone does not guarantee visible results. Rest is part of the plan."));
+  // Lowest-scoring English and highest-scoring mix seen in live drafts
+  assert.ok(looksEnglish("Consistency in content creation is essential, but ideas often strike during commutes. Recording voice notes while traveling allows you to capture raw thoughts instantly. Transforming these audio clips directly into posts saves time and maintains your posting schedule without requiring immediate typing or editing."));
+  assert.ok(!looksEnglish("Daily post pannanum, aana idea varra nerathula bike ottitu iruppen. So voice note pesi post pannikalam."));
   assert.ok(!looksEnglish(TANGLISH_LINKEDIN));
   assert.ok(!looksEnglish(SAMPLE_DRAFTS.instagram_caption));
   assert.ok(!looksEnglish("Mere best content ideas walk karte waqt aate hain. Laptop khol ke baithta hoon toh flow chala jaata hai."));
